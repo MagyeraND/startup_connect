@@ -219,6 +219,82 @@ except ImportError:
     db = None
 
 # ==============================================================================
+# Page routes
+# ==============================================================================
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+@app.route("/signup", methods=["GET", "POST"])
+def signup():
+    if request.method == "POST":
+        role = request.form.get("role", "founder")
+        return redirect(url_for(f"dashboard_{role}"))
+    return render_template("signup.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        role = request.form.get("role", "founder")
+        return redirect(url_for(f"dashboard_{role}"))
+    return render_template("login.html")
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("index"))
+
+@app.route("/dashboard")
+def dashboard():
+    role = session.get("user_role", "founder")
+    return redirect(url_for(f"dashboard_{role}"))
+
+@app.route("/dashboard-founder")
+def dashboard_founder():
+    return render_template("dashboard_founder.html")
+
+@app.route("/dashboard-mentor")
+def dashboard_mentor():
+    return render_template("dashboard_mentor.html")
+
+@app.route("/dashboard-investor")
+def dashboard_investor():
+    return render_template("dashboard_investor.html")
+
+@app.route("/directory")
+def directory():
+    return render_template("directory.html")
+
+@app.route("/connections")
+def connections():
+    return render_template("connections.html")
+
+@app.route("/profile_data.json")
+def get_profile_data_file():
+    candidates = ["profile_data.json", "static/profile_data.json", "user_profile.json"]
+    for path in candidates:
+        if os.path.exists(path):
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    return jsonify(json.load(f))
+            except Exception as e:
+                return jsonify({"error": str(e)}), 500
+    return jsonify({"error": "Profile data file not present in project", "loaded": False}), 404
+
+# ==============================================================================
+# API endpoints
+# ==============================================================================
+
+@app.route("/api/health")
+def api_health():
+    return jsonify({
+        "status": "healthy",
+        "service": "Startup Connect Rwanda API Gateway",
+        "database": "connected" if db else "in-memory-client-fallback",
+        "timestamp": datetime.utcnow().isoformat()
+    })
+
 
 if __name__ == '__main__':
     app.run(port=5000, debug=True)
