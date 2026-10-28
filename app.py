@@ -125,6 +125,100 @@ try:
                 "created_at": self.created_at.isoformat() if self.created_at else None
             }
 
-    
+    class MentorshipRequest(db.Model):
+        __tablename__ = "mentorship_requests"
+        id = db.Column(db.Integer, primary_key=True)
+        founder_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+        mentor_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+        goals = db.Column(db.Text, nullable=False)
+        status = db.Column(db.String(30), default="Pending")  # status: pending, declined, timeslots proposed, scheduled
+        decline_reason = db.Column(db.Text)
+        proposed_slots_json = db.Column(db.Text) # JSON string of slot choices
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+        sessions = db.relationship("MentorshipSession", backref="mentorship_request", lazy=True, cascade="all, delete-orphan")
+
+        def to_dict(self):
+            return {
+                "id": self.id,
+                "founder_id": self.founder_id,
+                "mentor_id": self.mentor_id,
+                "goals": self.goals,
+                "status": self.status,
+                "decline_reason": self.decline_reason,
+                "proposed_slots": json.loads(self.proposed_slots_json) if self.proposed_slots_json else [],
+                "created_at": self.created_at.isoformat() if self.created_at else None
+            }
+
+    class MentorshipSession(db.Model):
+        __tablename__ = "mentorship_sessions"
+        id = db.Column(db.Integer, primary_key=True)
+        request_id = db.Column(db.Integer, db.ForeignKey("mentorship_requests.id", ondelete="CASCADE"))
+        founder_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+        mentor_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+        scheduled_at = db.Column(db.String(100), nullable=False)
+        status = db.Column(db.String(30), default="Scheduled") # status: scheduled, completed
+        outcome = db.Column(db.Text)
+        rating = db.Column(db.Integer) # 1 to 5 stars
+        review = db.Column(db.Text)
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+        def to_dict(self):
+            return {
+                "id": self.id,
+                "request_id": self.request_id,
+                "founder_id": self.founder_id,
+                "mentor_id": self.mentor_id,
+                "scheduled_at": self.scheduled_at,
+                "status": self.status,
+                "outcome": self.outcome,
+                "rating": self.rating,
+                "review": self.review,
+                "created_at": self.created_at.isoformat() if self.created_at else None
+            }
+
+    class InvestmentInterest(db.Model):
+        __tablename__ = "investment_interests"
+        id = db.Column(db.Integer, primary_key=True)
+        investor_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+        startup_id = db.Column(db.Integer, db.ForeignKey("startups.id", ondelete="CASCADE"), nullable=False)
+        amount = db.Column(db.Numeric(12, 2), nullable=False)
+        note = db.Column(db.Text)
+        status = db.Column(db.String(40), default="Expressed") # status: expressed, in due diligence, term sheet offered, passed
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+        def to_dict(self):
+            return {
+                "id": self.id,
+                "investor_id": self.investor_id,
+                "startup_id": self.startup_id,
+                "amount": float(self.amount) if self.amount else 0.0,
+                "note": self.note,
+                "status": self.status,
+                "created_at": self.created_at.isoformat() if self.created_at else None
+            }
+
+    class DirectMessage(db.Model):
+        __tablename__ = "direct_messages"
+        id = db.Column(db.Integer, primary_key=True)
+        sender_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+        recipient_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+        text = db.Column(db.Text, nullable=False)
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+        def to_dict(self):
+            return {
+                "id": self.id,
+                "sender_id": self.sender_id,
+                "recipient_id": self.recipient_id,
+                "text": self.text,
+                "created_at": self.created_at.isoformat() if self.created_at else None
+            }
+
+except ImportError:
+    db = None
+
+# ==============================================================================
+
 if __name__ == '__main__':
     app.run(port=5000, debug=True)
