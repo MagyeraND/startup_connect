@@ -30,6 +30,101 @@ try:
     from flask_sqlalchemy import SQLAlchemy
     db = SQLAlchemy(app)
 
+    class User(db.Model):
+        __tablename__ = "users"
+        id = db.Column(db.Integer, primary_key=True)
+        name = db.Column(db.String(120), nullable=False)
+        email = db.Column(db.String(120), unique=True, nullable=False)
+        password_hash = db.Column(db.String(255), nullable=False)
+        role = db.Column(db.String(30), nullable=False)  # founder, mentor, investor
+        region = db.Column(db.String(50), default="Kigali") # regions: Kigali, Northern, Southern, Western, Eastern
+        bio = db.Column(db.Text)
+        phone = db.Column(db.String(40))
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+        # Cascade deletion on startups
+        startups = db.relationship("Startup", backref="founder", lazy=True, cascade="all, delete-orphan")
+
+        def set_password(self, password):
+            self.password_hash = generate_password_hash(password)
+
+        def check_password(self, password):
+            return check_password_hash(self.password_hash, password)
+
+        def to_dict(self):
+            return {
+                "id": self.id,
+                "name": self.name,
+                "email": self.email,
+                "role": self.role,
+                "region": self.region,
+                "bio": self.bio,
+                "phone": self.phone,
+                "created_at": self.created_at.isoformat() if self.created_at else None
+            }
+
+    class Startup(db.Model):
+        __tablename__ = "startups"
+        id = db.Column(db.Integer, primary_key=True)
+        founder_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+        name = db.Column(db.String(150), nullable=False)
+        sector = db.Column(db.String(50), nullable=False)  # sectors: AgriTech, FinTech, GreenTech, etc.
+        stage = db.Column(db.String(50), nullable=False)   # stages: idea, pre-seed, seed, series a
+        region = db.Column(db.String(50), default="Kigali")
+        location = db.Column(db.String(100), default="Kigali, Rwanda")
+        tagline = db.Column(db.String(255))
+        pitch_summary = db.Column(db.Text)
+        capital_seeking = db.Column(db.Numeric(12, 2), default=0.0)
+        capital_raised = db.Column(db.Numeric(12, 2), default=0.0)
+        monthly_revenue = db.Column(db.Numeric(12, 2), default=0.0)
+        youth_jobs_created = db.Column(db.Integer, default=0)
+        team_size = db.Column(db.Integer, default=1)
+        website = db.Column(db.String(255))
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+        # Cascade deletion on investment interests
+        investment_interests = db.relationship("InvestmentInterest", backref="startup", lazy=True, cascade="all, delete-orphan")
+
+        def to_dict(self):
+            return {
+                "id": self.id,
+                "founder_id": self.founder_id,
+                "name": self.name,
+                "sector": self.sector,
+                "stage": self.stage,
+                "region": self.region,
+                "location": self.location,
+                "tagline": self.tagline,
+                "pitch_summary": self.pitch_summary,
+                "capital_seeking": float(self.capital_seeking) if self.capital_seeking else 0.0,
+                "capital_raised": float(self.capital_raised) if self.capital_raised else 0.0,
+                "monthly_revenue": float(self.monthly_revenue) if self.monthly_revenue else 0.0,
+                "youth_jobs_created": self.youth_jobs_created,
+                "team_size": self.team_size,
+                "website": self.website
+            }
+
+    class ConnectionRequest(db.Model):
+        __tablename__ = "connection_requests"
+        id = db.Column(db.Integer, primary_key=True)
+        sender_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+        recipient_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+        request_type = db.Column(db.String(100), nullable=False)
+        pitch_summary = db.Column(db.Text)
+        status = db.Column(db.String(30), default="Pending")  # status: pending, accepted, declined
+        created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+        def to_dict(self):
+            return {
+                "id": self.id,
+                "sender_id": self.sender_id,
+                "recipient_id": self.recipient_id,
+                "request_type": self.request_type,
+                "pitch_summary": self.pitch_summary,
+                "status": self.status,
+                "created_at": self.created_at.isoformat() if self.created_at else None
+            }
+
     
 if __name__ == '__main__':
     app.run(port=5000, debug=True)
