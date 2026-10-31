@@ -298,3 +298,275 @@ const INITIAL_ECOSYSTEM_DATA = {
       location: "Brussels & Kigali",
       bio: "Connecting Rwandan diaspora professionals in Europe and North America to back vetted early-stage home-grown innovations with catalytic capital.",
       targetSectors: ["HealthTech", "EdTech", "AgriTech"],
+      ticketMin: 15000,
+      ticketMax: 80000,
+      portfolioCount: 9,
+      dealsReviewed: 90,
+      preferredStage: "Pre-seed / Seed"
+    }
+  ],
+
+  connections: [
+    {
+      id: "req-1",
+      senderId: "founder-1",
+      senderName: "Jean-Luc Mugisha (Kigali Fresh)",
+      senderRole: "Founder",
+      recipientId: "investor-1",
+      recipientName: "David Kwizera (Kigali Impact Angels)",
+      recipientRole: "Investor",
+      type: "Pitch Deck Review & Seed Investment",
+      pitchSummary: "Seeking $150k seed round to expand cold-storage hubs to Rubavu and increase farmer onboarding by 250%.",
+      status: "Accepted",
+      dateSent: "2026-11-10",
+      notes: "Met at Kigali demo day. Deck reviewed, meeting scheduled for Friday 3:00 PM."
+    },
+    {
+      id: "req-2",
+      senderId: "founder-1",
+      senderName: "Jean-Luc Mugisha (Kigali Fresh)",
+      senderRole: "Founder",
+      recipientId: "mentor-2",
+      recipientName: "Eric Gasana",
+      recipientRole: "Mentor",
+      type: "Strategic Mentorship Request",
+      pitchSummary: "Seeking guidance on optimizing cold-chain transport unit economics and cooperative supply contracts in Musanze.",
+      status: "Accepted",
+      dateSent: "2026-11-12",
+      notes: "Bi-weekly advisory call initiated. Working on cooperative revenue share formula."
+    },
+    {
+      id: "req-3",
+      senderId: "founder-1",
+      senderName: "Jean-Luc Mugisha (Kigali Fresh)",
+      senderRole: "Founder",
+      recipientId: "investor-2",
+      recipientName: "Elena Visser (EA Seed Horizons)",
+      recipientRole: "Investor",
+      type: "Pitch Request",
+      pitchSummary: "Requesting introduction call to present Series Seed metrics and 24-month regional expansion roadmap.",
+      status: "Pending",
+      dateSent: "2026-11-14",
+      notes: "Awaiting investment team screening."
+    },
+    {
+      id: "req-4",
+      senderId: "founder-2",
+      senderName: "Keza Diane Uwase (IremboPay)",
+      senderRole: "Founder",
+      recipientId: "mentor-1",
+      recipientName: "Dr. Aline Umutoni",
+      recipientRole: "Mentor",
+      type: "Mentorship on Regulatory Compliance",
+      pitchSummary: "Assistance with National Bank of Rwanda (BNR) sandbox guidelines for agent banking.",
+      status: "Pending",
+      dateSent: "2026-11-15",
+      notes: "Needs review of compliance documentation."
+    },
+    {
+      id: "req-5",
+      senderId: "founder-3",
+      senderName: "Fabrice Hakizimana (Nyungwe EcoPower)",
+      senderRole: "Founder",
+      recipientId: "investor-1",
+      recipientName: "David Kwizera",
+      recipientRole: "Investor",
+      type: "Series A Co-Investment",
+      pitchSummary: "Scaling rural hydro-solar grids to 50 additional coffee washing stations across Western Province.",
+      status: "Accepted",
+      dateSent: "2026-11-08",
+      notes: "Term sheet drafting stage."
+    }
+  ],
+
+  // Mentorship requests
+  mentorshipRequests: [
+    {
+      id: "mreq-1",
+      founderId: "founder-1",
+      founderName: "Jean-Luc Mugisha",
+      startupName: "Kigali Fresh Logistics",
+      mentorId: "mentor-1",
+      mentorName: "Dr. Aline Umutoni",
+      goals: "Need guidance on product-led growth and BNR financial sandbox compliance for rural mobile money payments to farmers in Musanze.",
+      status: "Timeslots Proposed", // Status: pending, declined, timeslots proposed, scheduled, completed
+      submittedAt: "2026-11-20",
+      declineReason: null,
+      proposedSlots: [
+        "Friday, Nov 28 at 3:00 PM CAT",
+        "Monday, Dec 1 at 10:00 AM CAT",
+        "Tuesday, Dec 2 at 4:30 PM CAT"
+      ]
+    },
+    {
+      id: "mreq-2",
+      founderId: "founder-2",
+      founderName: "Keza Diane Uwase",
+      startupName: "IremboPay Solutions",
+      mentorId: "mentor-1",
+      mentorName: "Dr. Aline Umutoni",
+      goals: "Reviewing agent banking unit economics and compliance checklist for National Bank of Rwanda (BNR) sandbox.",
+      status: "Pending",
+      submittedAt: "2026-11-22",
+      declineReason: null,
+      proposedSlots: []
+    },
+    {
+      id: "mreq-3",
+      founderId: "founder-3",
+      founderName: "Fabrice Hakizimana",
+      startupName: "Nyungwe EcoPower",
+      mentorId: "mentor-2",
+      mentorName: "Eric Gasana",
+      goals: "Evaluating off-grid commercial power purchase agreements (PPAs) with Western Province coffee washing stations.",
+      status: "Declined",
+      submittedAt: "2026-11-16",
+      declineReason: "Currently fully committed to 4 active mentees this quarter. Please revise and reach out to Claire Mukamana for governance PPAs.",
+      proposedSlots: []
+    }
+  ],
+
+  // Mentorship sessions
+  mentorshipSessions: [
+    {
+      id: "sess-1",
+      requestId: "mreq-prev-1",
+      founderId: "founder-1",
+      founderName: "Jean-Luc Mugisha",
+      startupName: "Kigali Fresh Logistics",
+      mentorId: "mentor-2",
+      mentorName: "Eric Gasana",
+      scheduledAt: "2026-11-18 14:00 CAT",
+      status: "Completed", // Scheduled, Conducted, Completed
+      outcome: "Optimized cold-chain route planning from Musanze to Kigali central markets; established a 22% cooperative cost-sharing benchmark.",
+      rating: 5,
+      review: "Eric's deep knowledge of Rwandan cooperative logistics saved us months of trial and error. Invaluable session!",
+      completedAt: "2026-11-18"
+    },
+    {
+      id: "sess-2",
+      requestId: "mreq-prev-2",
+      founderId: "founder-1",
+      founderName: "Jean-Luc Mugisha",
+      startupName: "Kigali Fresh Logistics",
+      mentorId: "mentor-1",
+      mentorName: "Dr. Aline Umutoni",
+      scheduledAt: "2026-12-04 15:00 CAT",
+      status: "Scheduled",
+      outcome: "Pending session: Strategy sprint on consumer grocery app rollout in Kigali.",
+      rating: null,
+      review: null,
+      completedAt: null
+    }
+  ],
+
+  // Investment interests
+  investmentInterests: [
+    {
+      id: "interest-1",
+      investorId: "investor-1",
+      investorName: "David Kwizera",
+      firm: "Kigali Impact Angel Syndicate",
+      startupId: "startup-1",
+      startupName: "Kigali Fresh Logistics",
+      founderId: "founder-1",
+      founderName: "Jean-Luc Mugisha",
+      amount: 50000,
+      note: "We love your cold-chain traction and job creation metric in Musanze. Ready to co-lead the Seed round with $50k ticket pending due diligence.",
+      status: "In Due Diligence", // Status: expressed, in due diligence, term sheet offered, completed, passed
+      dateSubmitted: "2026-11-21"
+    },
+    {
+      id: "interest-2",
+      investorId: "investor-2",
+      investorName: "Elena Visser",
+      firm: "East Africa Seed Horizons Fund",
+      startupId: "startup-3",
+      startupName: "Nyungwe EcoPower",
+      founderId: "founder-3",
+      founderName: "Fabrice Hakizimana",
+      amount: 250000,
+      note: "Evaluating Series A term sheet for rural coffee micro-grids. Slashing emissions and cooperative power costs fits our ESG mandate.",
+      status: "Term Sheet Offered",
+      dateSubmitted: "2026-11-19"
+    },
+    {
+      id: "interest-3",
+      investorId: "investor-1",
+      investorName: "David Kwizera",
+      firm: "Kigali Impact Angel Syndicate",
+      startupId: "startup-2",
+      startupName: "IremboPay Solutions",
+      founderId: "founder-2",
+      founderName: "Keza Diane Uwase",
+      amount: 35000,
+      note: "Interested in micro-merchant QR rails across Kigali markets. Requesting audited transaction logs.",
+      status: "Expressed",
+      dateSubmitted: "2026-11-23"
+    }
+  ],
+
+  // Direct messages
+  directMessages: [
+    {
+      id: "msg-1",
+      senderId: "investor-1",
+      senderName: "David Kwizera",
+      recipientId: "founder-1",
+      text: "Hello Jean-Luc, we reviewed your data room. Could you share your Q3 unit economics breakdown?",
+      timestamp: "2026-11-23 10:15"
+    },
+    {
+      id: "msg-2",
+      senderId: "founder-1",
+      senderName: "Jean-Luc Mugisha",
+      recipientId: "investor-1",
+      text: "Muraho David! Absolutely. Uploading the latest Musanze hub operating model right now.",
+      timestamp: "2026-11-23 10:30"
+    }
+  ],
+
+  demoUsers: {
+    founder: {
+      id: "founder-1",
+      name: "Jean-Luc Mugisha",
+      email: "jeanluc@kigalifresh.rw",
+      role: "founder",
+      title: "Co-Founder & CEO, Kigali Fresh Logistics",
+      region: "Northern Province",
+      startupId: "startup-1",
+      avatar: "JM",
+      phone: "+250 788 123 456",
+      bio: "Building climate-resilient horticulture cold chain solutions connecting Rwandan smallholder farmers directly to Kigali urban demand.",
+      ventureStage: "Seed",
+      primaryNeed: "Seed capital ($150k) and BNR-compliant agricultural micro-payment architecture."
+    },
+    mentor: {
+      id: "mentor-1",
+      name: "Dr. Aline Umutoni",
+      email: "aline.umutoni@advisors.rw",
+      role: "mentor",
+      title: "FinTech & Growth Strategy Advisor",
+      region: "Kigali",
+      avatar: "AU",
+      phone: "+250 788 654 321",
+      bio: "Advising high-growth African founders on product market fit, BNR sandbox compliance, and investor readiness.",
+      expertise: ["Product Strategy", "FinTech Regulation", "Go-To-Market", "Fundraising"],
+      availability: "4 hrs/month"
+    },
+    investor: {
+      id: "investor-1",
+      name: "David Kwizera",
+      email: "david@kigaliangels.rw",
+      role: "investor",
+      title: "Partner @ Kigali Impact Angel Syndicate",
+      region: "Kigali",
+      avatar: "DK",
+      phone: "+250 788 987 654",
+      bio: "Deploying catalytic early-stage checks into youth-led ventures in Rwanda that solve regional grand challenges in food security and clean tech.",
+      targetSectors: ["FinTech", "GreenTech / CleanEnergy", "AgriTech"],
+      ticketMin: 25000,
+      ticketMax: 150000
+    }
+  }
+};
