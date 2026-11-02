@@ -218,6 +218,126 @@ class StartupConnectApp {
         <div class="nav-section-title">Discovery & Connections</div>
         <a href="directory.html" class="sidebar-item ${activePage === 'directory' ? 'active' : ''}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg> Discovery & Matching
+        </a>
+        <a href="connections.html" class="sidebar-item ${activePage === 'connections' ? 'active' : ''}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg> Connection Requests
+        </a>
+
+        ${activePage === 'connections' ? `
+        <div class="nav-section-title">Workflow Actions</div>
+        <a href="#" class="sidebar-item" onclick="openNewRequestModal(); return false;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg> New Pitch Request
+        </a>` : ''}
+
+        <div class="nav-section-title">Account</div>
+        <a href="${activePage === 'dashboard' ? 'javascript:void(0)' : 'dashboard-founder.html'}" ${activePage === 'dashboard' ? 'onclick="openEditProfileModal()"' : ''} class="sidebar-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg> Edit Profile
+        </a>
+      `;
+    }
+
+    nav.innerHTML = html;
+  }
+
+  login(email, password) {
+    const cleanEmail = (email || "").trim().toLowerCase();
+    if (!cleanEmail) {
+      this.showToast("Please enter an email address.", "danger");
+      return null;
+    }
+
+    // 1. Check registered users
+    if (this.state.registeredUsers) {
+      const regUser = this.state.registeredUsers.find(u => u.email.toLowerCase() === cleanEmail);
+      if (regUser) {
+        if (password && regUser.password && regUser.password !== password) {
+          this.showToast("Incorrect password. Please try again.", "danger");
+          return null;
+        }
+        this.currentUser = regUser;
+        this.saveCurrentUser();
+        this.initSavedDeals();
+        return regUser;
+      }
+    }
+
+    // 2. Check predefined ecosystem accounts
+    const accounts = [
+      {
+        email: "jeanluc@kigalifresh.rw",
+        alias: "founder@startupconnect.rw",
+        role: "founder",
+        data: this.state.demoUsers.founder
+      },
+      {
+        email: "aline.umutoni@advisors.rw",
+        alias: "mentor@startupconnect.rw",
+        role: "mentor",
+        data: this.state.demoUsers.mentor
+      },
+      {
+        email: "david@kigaliangels.rw",
+        alias: "investor@startupconnect.rw",
+        role: "investor",
+        data: this.state.demoUsers.investor
+      }
+    ];
+
+    for (const acc of accounts) {
+      if (cleanEmail === acc.email.toLowerCase() || cleanEmail === acc.alias.toLowerCase()) {
+        if (password && password !== "password123") {
+          this.showToast("Incorrect password. (Default is password123)", "danger");
+          return null;
+        }
+        this.currentUser = JSON.parse(JSON.stringify(acc.data));
+        this.saveCurrentUser();
+        this.initSavedDeals();
+        return this.currentUser;
+      }
+    }
+
+    // 3. Fallback for custom role-based test emails
+    if (cleanEmail.includes("founder")) {
+      const user = JSON.parse(JSON.stringify(this.state.demoUsers.founder));
+      user.email = cleanEmail;
+      this.currentUser = user;
+      this.saveCurrentUser();
+      return user;
+    } else if (cleanEmail.includes("mentor") || cleanEmail.includes("aline")) {
+      const user = JSON.parse(JSON.stringify(this.state.demoUsers.mentor));
+      user.email = cleanEmail;
+      this.currentUser = user;
+      this.saveCurrentUser();
+      this.initSavedDeals();
+      return user;
+    } else if (cleanEmail.includes("investor") || cleanEmail.includes("david")) {
+      const user = JSON.parse(JSON.stringify(this.state.demoUsers.investor));
+      user.email = cleanEmail;
+      this.currentUser = user;
+      this.saveCurrentUser();
+      this.initSavedDeals();
+      return user;
+    }
+
+    this.showToast("Account not found. Please verify your email or create an account.", "danger");
+    return null;
+  }
+
+  logout() {
+    this.currentUser = null;
+    if (typeof localStorage !== "undefined") {
+      localStorage.removeItem(this.currentUserKey);
+    }
+    this.initSavedDeals();
+    this.showToast("Signed out successfully.", "info");
+    setTimeout(() => {
+      window.location.href = "login.html";
+    }, 400);
+  }
+
+  registerUser(newUser) {
+    if (!this.state.registeredUsers) {
+      this.state.registeredUsers = [];
 }
 
 window.app = new StartupConnectApp();
