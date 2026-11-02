@@ -598,3 +598,353 @@ textarea.form-control {
 .role-card[data-role="investor"].active {
   border-color: var(--slate-900);
   background-color: var(--slate-100);
+  box-shadow: 0 0 0 2px var(--slate-900);
+}
+.role-card[data-role="investor"].active .role-card-icon {
+  background: var(--slate-900);
+  color: var(--white);
+}
+
+.role-card-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+  color: var(--primary);
+  transition: all var(--transition-fast);
+}
+
+.role-card-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--slate-900);
+  margin-bottom: 0.25rem;
+}
+
+.role-card-desc {
+  font-size: 0.78rem;
+  color: var(--slate-500);
+  line-height: 1.35;
+}
+
+/* Role cards */
+.role-showcase-card {
+  background-color: var(--white);
+  border: 1.5px solid var(--slate-200);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-normal), background var(--transition-normal);
+  text-decoration: none;
+  color: inherit;
+}
+
+.role-showcase-card:hover {
+  transform: translateY(-8px);
+}
+
+.role-showcase-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--slate-100);
+  border: 1px solid var(--slate-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  margin-bottom: 1.25rem;
+  transition: all var(--transition-normal);
+}
+
+.role-showcase-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--slate-900);
+  margin-bottom: 0.5rem;
+  transition: color var(--transition-fast);
+}
+
+.role-showcase-desc {
+  font-size: 0.875rem;
+  color: var(--slate-600);
+  line-height: 1.55;
+  margin-bottom: 1.25rem;
+}
+
+.role-showcase-checklist {
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--slate-600);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.role-showcase-btn {
+  margin-top: auto;
+  width: 100%;
+  transition: all var(--transition-normal);
+}
+
+/* Founder card hover */
+.role-showcase-card.founder:hover {
+  border-color: var(--primary);
+  background: linear-gradient(180deg, rgba(10, 104, 71, 0.04) 0%, #ffffff 50%);
+  box-shadow: 0 20px 35px -8px rgba(10, 104, 71, 0.22), 0 0 0 2px var(--primary);
+}
+.role-showcase-card.founder:hover .role-showcase-icon {
+  background-color: var(--primary);
+  color: var(--white);
+  border-color: var(--primary);
+  transform: scale(1.1) rotate(-4deg);
+  box-shadow: 0 8px 16px rgba(10, 104, 71, 0.25);
+}
+.role-showcase-card.founder:hover .role-showcase-title {
+  color: var(--primary);
+}
+.role-showcase-card.founder:hover .role-showcase-btn {
+  background-color: var(--primary);
+  color: var(--white);
+  border-color: var(--primary);
+  box-shadow: 0 4px 14px rgba(10, 104, 71, 0.35);
+  transform: translateY(-2px);
+}
+
+/* Mentor card hover */
+.role-showcase-card.mentor:hover {
+  border-color: var(--secondary);
+  background: linear-gradient(180deg, rgba(2, 132, 199, 0.04) 0%, #ffffff 50%);
+  box-shadow: 0 20px 35px -8px rgba(2, 132, 199, 0.25), 0 0 0 2px var(--secondary);
+}
+.role-showcase-card.mentor:hover .role-showcase-icon {
+  background-color: var(--secondary);
+  color: var(--white);
+  border-color: var(--secondary);
+  transform: scale(1.1) rotate(4deg);
+  box-shadow: 0 8px 16px rgba(2, 132, 199, 0.25);
+}
+.role-showcase-card.mentor:hover .role-showcase-title {
+  color: var(--secondary);
+}
+.role-showcase-card.mentor:hover .role-showcase-btn {
+  background-color: var(--secondary);
+  color: var(--white);
+  border-color: var(--secondary);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+  transform: translateY(-2px);
+}
+
+/* Investor card hover */
+.role-showcase-card.investor:hover {
+  border-color: var(--accent-gold);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.05) 0%, #ffffff 50%);
+  box-shadow: 0 20px 35px -8px rgba(245, 158, 11, 0.25), 0 0 0 2px var(--accent-gold);
+}
+.role-showcase-card.investor:hover .role-showcase-icon {
+  background-color: var(--slate-900);
+  color: var(--accent-gold);
+  border-color: var(--slate-900);
+  transform: scale(1.1) rotate(-4deg);
+  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.25);
+}
+.role-showcase-card.investor:hover .role-showcase-title {
+  color: var(--slate-900);
+}
+.role-showcase-card.investor:hover .role-showcase-btn {
+  background-color: var(--slate-900);
+  color: var(--white);
+  border-color: var(--slate-900);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   Public Header & Navigation
+   ========================================================================== */
+.public-header {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--slate-200);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  transition: all var(--transition-normal);
+}
+
+.navbar {
+  height: 4.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--slate-900);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+.brand-logo:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.brand-emblem {
+  display: none !important;
+}
+
+.brand-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.brand-text span {
+  color: var(--primary);
+}
+
+.brand-tag {
+  display: none !important;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  list-style: none;
+}
+
+.nav-link {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--slate-600);
+  transition: color var(--transition-fast);
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--primary);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+/* Hero section */
+.hero-section {
+  position: relative;
+  padding: 6.5rem 0 6rem;
+  background: radial-gradient(circle at 10% 20%, rgba(10, 104, 71, 0.04) 0%, transparent 40%),
+              radial-gradient(circle at 90% 80%, rgba(2, 132, 199, 0.04) 0%, transparent 40%),
+              var(--white);
+  border-bottom: 1px solid var(--slate-200);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(75vh - 72px);
+}
+
+.hero-kicker {
+  display: inline-block;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: 1.25rem;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.hero-pill {
+  display: none !important;
+}
+
+.hero-title {
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--slate-900);
+  letter-spacing: -0.03em;
+  margin-bottom: 1.25rem;
+}
+
+.hero-title .gradient-text {
+  background: linear-gradient(135deg, var(--primary) 0%, #009b77 50%, var(--secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+  font-size: 1.15rem;
+  color: var(--slate-600);
+  max-width: 680px;
+  line-height: 1.65;
+  margin-bottom: 2.25rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-stats-strip {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .hero-section { padding: 4.5rem 0 4rem; min-height: auto; }
+  .hero-title { font-size: 2.25rem; }
+  .hero-subtitle { font-size: 1rem; }
+}
+
+/* Dashboard layout */
+.dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--slate-50);
+}
+
+/* Sidebar */
+.app-sidebar {
+  width: 270px;
+  background-color: var(--white);
+  border-right: 1px solid var(--slate-200);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  transition: transform var(--transition-normal);
+}
+
+.sidebar-header {
+  height: 4.5rem;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--slate-100);
+}
