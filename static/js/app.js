@@ -338,6 +338,126 @@ class StartupConnectApp {
   registerUser(newUser) {
     if (!this.state.registeredUsers) {
       this.state.registeredUsers = [];
+    }
+
+    if (newUser.role === "founder") {
+      const sName = newUser.startupName || `${newUser.name}'s Venture`;
+      const newStartup = {
+        id: "startup-" + Date.now(),
+        name: sName,
+        sector: newUser.sector || "AgriTech",
+        stage: newUser.stage || "Seed",
+        location: newUser.region || "Kigali",
+        region: newUser.region || "Kigali",
+        capitalSeeking: Number(newUser.capitalSeeking) || 0,
+        monthlyRevenue: 0,
+        youthJobsCreated: 0,
+        teamSize: 1,
+        founderId: newUser.id,
+        founderName: newUser.name,
+        description: newUser.pitchSummary || `${sName} is an emerging Rwandan startup in ${newUser.sector || 'AgriTech'}.`,
+        logo: sName.split(" ").map(w => w[0]).join("").substring(0, 2).toUpperCase()
+      };
+      this.state.startups.unshift(newStartup);
+      newUser.startupId = newStartup.id;
+    } else if (newUser.role === "mentor") {
+      const newMentor = {
+        id: newUser.id,
+        name: newUser.name,
+        roleTitle: newUser.title || "Mentor Advisor",
+        expertise: newUser.expertise || ["Strategy", "Go-To-Market", "Scale"],
+        region: newUser.region || "Kigali",
+        availability: newUser.availability || "4 hrs/month",
+        rating: 5.0,
+        reviewsCount: 0,
+        hoursMentored: 0,
+        bio: newUser.bio || `${newUser.name} is advising Rwandan ventures and founders on acceleration and operational excellence.`
+      };
+      this.state.mentors.unshift(newMentor);
+    } else if (newUser.role === "investor") {
+      const newInvestor = {
+        id: newUser.id,
+        name: newUser.name,
+        firm: newUser.firm || newUser.title || "Angel Investor",
+        region: newUser.region || "Kigali",
+        typicalCheck: newUser.ticket || "$25k - $100k",
+        targetSectors: newUser.sectors || ["AgriTech", "FinTech", "CleanTech"],
+        dealsReviewed: 0,
+        bio: newUser.bio || `Active angel backing high-impact founders in Rwanda.`
+      };
+      this.state.investors.unshift(newInvestor);
+    }
+
+    newUser.isNewAccount = true;
+    this.state.registeredUsers.push(newUser);
+    this.saveState();
+
+    this.currentUser = newUser;
+    this.saveCurrentUser();
+
+    // Ensure clean slate in localStorage for new account
+    if (typeof localStorage !== "undefined") {
+      localStorage.removeItem(`startup_connect_profile_file_${newUser.id}`);
+      localStorage.setItem(`${this.savedDealsKey}_${newUser.id}`, JSON.stringify([]));
+    }
+    this.savedDeals = [];
+
+    return newUser;
+  }
+
+  // Profile and password management
+  updateUserProfile(updatedData) {
+    if (!this.currentUser) return false;
+
+    // Update session
+    Object.assign(this.currentUser, updatedData);
+    this.saveCurrentUser();
+
+    // Sync in demoUsers
+    if (this.state.demoUsers[this.currentUser.role]) {
+      Object.assign(this.state.demoUsers[this.currentUser.role], updatedData);
+    }
+
+    // Sync in domain list if applicable
+    if (this.currentUser.role === "mentor") {
+      const m = this.state.mentors.find(x => x.id === this.currentUser.id);
+      if (m) Object.assign(m, updatedData);
+    } else if (this.currentUser.role === "investor") {
+      const i = this.state.investors.find(x => x.id === this.currentUser.id);
+      if (i) Object.assign(i, updatedData);
+    } else if (this.currentUser.role === "founder" && this.currentUser.startupId) {
+      const s = this.state.startups.find(x => x.id === this.currentUser.startupId);
+      if (s) {
+        if (updatedData.startupName) s.name = updatedData.startupName;
+        if (updatedData.sector) s.sector = updatedData.sector;
+        if (updatedData.region) s.region = updatedData.region;
+        if (updatedData.tagline) s.tagline = updatedData.tagline;
+        if (updatedData.capitalSeeking) s.capitalSeeking = Number(updatedData.capitalSeeking);
+      }
+    }
+
+    this.saveState();
+    this.showToast("Profile details updated successfully!", "success");
+    return true;
+  }
+
+  // Profile file loading
+  // The profile remains empty until a profile file is added (via file upload or project file)
+  getProfileFileData(userId) {
+    if (typeof localStorage === "undefined") return null;
+    const uid = userId || (this.currentUser ? this.currentUser.id : "default");
+    const raw = localStorage.getItem(`startup_connect_profile_file_${uid}`);
+    if (raw) {
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+    // Backward compatibility for demo founder or default guest
+    if (uid === "founder-1" || uid === "default") {
+      const legacy = localStorage.getItem("startup_connect_profile_file_v1");
+      if (legacy) {
 }
 
 window.app = new StartupConnectApp();
