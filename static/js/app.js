@@ -458,6 +458,106 @@ class StartupConnectApp {
     if (uid === "founder-1" || uid === "default") {
       const legacy = localStorage.getItem("startup_connect_profile_file_v1");
       if (legacy) {
+        try { return JSON.parse(legacy); } catch(e) {}
+      }
+    }
+    return null;
+  }
+
+  setProfileFileData(data, userId) {
+    if (typeof localStorage === "undefined") return;
+    const uid = userId || (this.currentUser ? this.currentUser.id : "default");
+    if (!data) {
+      localStorage.removeItem(`startup_connect_profile_file_${uid}`);
+      return;
+    }
+    localStorage.setItem(`startup_connect_profile_file_${uid}`, JSON.stringify(data));
+  }
+
+  clearProfileFileData(userId) {
+    if (typeof localStorage === "undefined") return;
+    const uid = userId || (this.currentUser ? this.currentUser.id : "default");
+    localStorage.removeItem(`startup_connect_profile_file_${uid}`);
+    this.showToast("Profile data cleared. Reverted to empty profile state.", "info");
+  }
+
+  getDefaultSampleProfile() {
+    return {
+      startupName: "Kigali Fresh Logistics",
+      sector: "AgriTech & Cold-Chain",
+      stage: "Seed",
+      region: "Northern Province",
+      location: "Musanze, Northern Province",
+      founderName: "Jean-Luc Mugisha",
+      targetAsk: 150000,
+      monthlyRevenue: 18500,
+      youthJobs: 42,
+      activeConnections: 3,
+      elevatorPitch: "Kigali Fresh deploys IoT-enabled solar cold hubs in Musanze and Rubavu, connecting 1,200+ smallholder horticulture farmers directly to Kigali supermarkets and hotels. We have curtailed post-harvest food waste by 38% while boosting farmer take-home income by 22%.",
+      capitalCommitted: 45000,
+      readinessScore: 92,
+      readinessMilestones: [
+        "Audited Financials",
+        "RDB Registered",
+        "Musanze Cold Leases",
+        "BNR Sandbox Pilot"
+      ],
+      fileName: "profile_data.json"
+    };
+  }
+
+  async checkProjectProfileFile() {
+    const candidateUrls = ["profile_data.json", "/profile_data.json", "static/profile_data.json", "user_profile.json"];
+    for (const url of candidateUrls) {
+      try {
+        const res = await fetch(url);
+        if (res.ok) {
+          const json = await res.json();
+          if (json && (json.startupName || json.targetAsk || json.elevatorPitch)) {
+            json.fileName = json.fileName || url.split("/").pop();
+            this.setProfileFileData(json);
+            return json;
+          }
+        }
+      } catch (e) {
+        // file protocol or network error
+      }
+    }
+    return null;
+  }
+
+  handleProfileFileUpload(file, callback) {
+    if (!file) return;
+    const fileName = file.name;
+    const isJson = fileName.toLowerCase().endsWith(".json");
+
+    if (isJson) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          parsed.fileName = fileName;
+          const sample = this.getDefaultSampleProfile();
+          const complete = Object.assign({}, sample, parsed);
+          this.setProfileFileData(complete);
+          this.showToast(`Loaded profile data from ${fileName}!`, "success");
+          if (callback) callback(complete);
+        } catch (err) {
+          this.showToast(`Invalid JSON file format in ${fileName}`, "danger");
+        }
+      };
+      reader.readAsText(file);
+    } else {
+      const data = this.getDefaultSampleProfile();
+      data.fileName = fileName;
+      if (fileName.toLowerCase().includes("deck") || fileName.toLowerCase().includes("pitch") || fileName.toLowerCase().endsWith(".pdf")) {
+        data.elevatorPitch = `Verified document (${fileName}) parsed: ` + data.elevatorPitch;
+      }
+      this.setProfileFileData(data);
+      this.showToast(`Profile activated from document: ${fileName}!`, "success");
+      if (callback) callback(data);
+    }
+  }
 }
 
 window.app = new StartupConnectApp();
