@@ -558,6 +558,126 @@ class StartupConnectApp {
       if (callback) callback(data);
     }
   }
+
+  // Connection management
+  sendConnectionRequest(data) {
+    const newReq = {
+      id: "req-" + Date.now(),
+      senderId: this.currentUser.id,
+      senderName: this.currentUser.name + (this.currentUser.startupId ? ` (${this.getStartupById(this.currentUser.startupId)?.name || 'Founder'})` : ''),
+      senderRole: this.currentUser.role.charAt(0).toUpperCase() + this.currentUser.role.slice(1),
+      recipientId: data.recipientId,
+      recipientName: data.recipientName,
+      recipientRole: data.recipientRole,
+      type: data.type || "Networking & Collaboration",
+      pitchSummary: data.pitchSummary || "Eager to connect and discuss ecosystem synergy.",
+      status: "Pending",
+      dateSent: new Date().toISOString().split("T")[0],
+      notes: data.notes || "Sent via Startup Connect Rwanda network."
+    };
+
+    this.state.connections.unshift(newReq);
+    this.saveState();
+    this.showToast(`Connection request sent to ${data.recipientName}!`, "success");
+    return newReq;
+  }
+
+  updateConnectionStatus(reqId, newStatus) {
+    const req = this.state.connections.find(c => c.id === reqId);
+    if (req) {
+      req.status = newStatus;
+      this.saveState();
+      this.showToast(`Connection request marked as ${newStatus}!`, newStatus === "Accepted" ? "success" : "warning");
+      return true;
+    }
+    return false;
+  }
+
+  // =========================================================================
+  // Mentorship workflow
+  // =========================================================================
+
+  submitMentorshipRequest(data) {
+    const mentor = this.getMentorById(data.mentorId);
+    const newMReq = {
+      id: "mreq-" + Date.now(),
+      founderId: this.currentUser.id,
+      founderName: this.currentUser.name,
+      startupName: this.currentUser.startupId ? (this.getStartupById(this.currentUser.startupId)?.name || "Founder Venture") : "Founder Venture",
+      mentorId: data.mentorId,
+      mentorName: mentor ? mentor.name : data.mentorName,
+      goals: data.goals || "Strategic guidance on product roadmap, unit economics, and regulatory compliance in Rwanda.",
+      status: "Pending",
+      submittedAt: new Date().toISOString().split("T")[0],
+      declineReason: null,
+      proposedSlots: []
+    };
+
+    this.state.mentorshipRequests.unshift(newMReq);
+    this.saveState();
+    this.showToast(`Mentorship request submitted to ${newMReq.mentorName}!`, "success");
+    return newMReq;
+  }
+
+  proposeMentorshipTimeslots(requestId, slotsArray) {
+    const req = this.state.mentorshipRequests.find(r => r.id === requestId);
+    if (req) {
+      req.status = "Timeslots Proposed";
+      req.proposedSlots = slotsArray;
+      this.saveState();
+      this.showToast(`Available timeslots sent to founder ${req.founderName}!`, "success");
+      return true;
+    }
+    return false;
+  }
+
+  declineMentorshipRequest(requestId, reason) {
+    const req = this.state.mentorshipRequests.find(r => r.id === requestId);
+    if (req) {
+      req.status = "Declined";
+      req.declineReason = reason || "Mentor availability capacity reached for this cycle.";
+      this.saveState();
+      this.showToast(`Mentorship request declined with feedback for founder.`, "warning");
+      return true;
+    }
+    return false;
+  }
+
+  confirmMentorshipSlot(requestId, selectedSlot) {
+    const req = this.state.mentorshipRequests.find(r => r.id === requestId);
+    if (req) {
+      req.status = "Scheduled";
+      
+      const newSession = {
+        id: "sess-" + Date.now(),
+        requestId: req.id,
+        founderId: req.founderId,
+        founderName: req.founderName,
+        startupName: req.startupName,
+        mentorId: req.mentorId,
+        mentorName: req.mentorName,
+        scheduledAt: selectedSlot,
+        status: "Scheduled",
+        outcome: "Awaiting session completion",
+        rating: null,
+        review: null,
+        completedAt: null
+      };
+
+      this.state.mentorshipSessions.unshift(newSession);
+      this.saveState();
+      this.showToast(`Mentorship session scheduled for ${selectedSlot}!`, "success");
+      return newSession;
+    }
+    return null;
+  }
+
+  reviseMentorshipRequest(requestId, updatedGoals, newMentorId = null) {
+    const req = this.state.mentorshipRequests.find(r => r.id === requestId);
+    if (req) {
+      if (newMentorId && newMentorId !== req.mentorId) {
+        const newMentor = this.getMentorById(newMentorId);
+        if (newMentor) {
 }
 
 window.app = new StartupConnectApp();
