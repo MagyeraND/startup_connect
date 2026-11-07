@@ -678,6 +678,66 @@ class StartupConnectApp {
       if (newMentorId && newMentorId !== req.mentorId) {
         const newMentor = this.getMentorById(newMentorId);
         if (newMentor) {
+          req.mentorId = newMentor.id;
+          req.mentorName = newMentor.name;
+        }
+      }
+      req.goals = updatedGoals || req.goals;
+      req.status = "Pending";
+      req.declineReason = null;
+      req.proposedSlots = [];
+      req.submittedAt = new Date().toISOString().split("T")[0];
+      this.saveState();
+      this.showToast(`Mentorship request revised and re-submitted to ${req.mentorName}!`, "success");
+      return true;
+    }
+    return false;
+  }
+
+  completeMentorshipSession(sessionId, outcome, rating, reviewText) {
+    const sess = this.state.mentorshipSessions.find(s => s.id === sessionId);
+    if (sess) {
+      sess.status = "Completed";
+      sess.outcome = outcome || "Mentorship discussion concluded with actionable milestones.";
+      sess.rating = Number(rating) || 5;
+      sess.review = reviewText || "Helpful and strategic guidance.";
+      sess.completedAt = new Date().toISOString().split("T")[0];
+
+      // Update mentor's review counter & compute dynamic rating
+      const mentor = this.state.mentors.find(m => m.id === sess.mentorId);
+      if (mentor) {
+        mentor.totalReviews = (mentor.totalReviews || 0) + 1;
+        mentor.hoursMentored = (mentor.hoursMentored || 0) + 1;
+        
+        // Dynamic average rating
+        const allMentorSessions = this.state.mentorshipSessions.filter(s => s.mentorId === mentor.id && s.rating);
+        if (allMentorSessions.length > 0) {
+          const sumRatings = allMentorSessions.reduce((acc, curr) => acc + curr.rating, 0);
+          mentor.rating = parseFloat((sumRatings / allMentorSessions.length).toFixed(1));
+        }
+      }
+
+      this.saveState();
+      this.showToast("Session feedback and rating saved permanently!", "success");
+      return true;
+    }
+    return false;
+  }
+
+  // =========================================================================
+  // Investment interests and deal flow
+  // =========================================================================
+
+  expressInvestmentInterest(data) {
+    const startup = this.getStartupById(data.startupId);
+    const newInterest = {
+      id: "interest-" + Date.now(),
+      investorId: this.currentUser.id,
+      investorName: this.currentUser.name,
+      firm: this.currentUser.title || "Angel Syndicate",
+      startupId: data.startupId,
+      startupName: startup ? startup.name : "Rwandan Venture",
+      founderId: startup ? startup.founderId : null,
 }
 
 window.app = new StartupConnectApp();
