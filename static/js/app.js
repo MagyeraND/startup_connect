@@ -738,6 +738,86 @@ class StartupConnectApp {
       startupId: data.startupId,
       startupName: startup ? startup.name : "Rwandan Venture",
       founderId: startup ? startup.founderId : null,
+      founderName: startup ? startup.founderName : "Founder",
+      amount: Number(data.amount) || 25000,
+      note: data.note || "Interested in reviewing metrics and evaluating term sheet.",
+      status: "Expressed", // Status: expressed, in due diligence, term sheet offered, completed, passed
+      dateSubmitted: new Date().toISOString().split("T")[0]
+    };
+
+    this.state.investmentInterests.unshift(newInterest);
+    this.saveState();
+    this.showToast(`Investment interest of $${newInterest.amount.toLocaleString()} expressed to ${newInterest.startupName}!`, "success");
+    return newInterest;
+  }
+
+  updateInvestmentInterestStatus(interestId, newStatus) {
+    const item = this.state.investmentInterests.find(i => i.id === interestId);
+    if (item) {
+      item.status = newStatus;
+      this.saveState();
+      this.showToast(`Investment status updated to "${newStatus}"!`, "success");
+      return true;
+    }
+    return false;
+  }
+
+  // =========================================================================
+  // Direct messaging
+  // =========================================================================
+
+  sendDirectMessage(recipientId, text) {
+    if (!text || !text.trim()) return;
+
+    const newMsg = {
+      id: "msg-" + Date.now(),
+      senderId: this.currentUser.id,
+      senderName: this.currentUser.name,
+      recipientId: recipientId,
+      text: text.trim(),
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    if (!this.state.directMessages) this.state.directMessages = [];
+    this.state.directMessages.push(newMsg);
+    this.saveState();
+    return newMsg;
+  }
+
+  getDirectMessagesThread(userId1, userId2) {
+    if (!this.state.directMessages) return [];
+    return this.state.directMessages.filter(m => 
+      (m.senderId === userId1 && m.recipientId === userId2) ||
+      (m.senderId === userId2 && m.recipientId === userId1)
+    );
+  }
+
+  // =========================================================================
+  // Deal watchlist for investors
+  // =========================================================================
+
+  initSavedDeals() {
+    if (typeof localStorage === "undefined") {
+      this.savedDeals = ["startup-1", "startup-3"];
+      return;
+    }
+    const userId = this.currentUser ? this.currentUser.id : "default";
+    const saved = localStorage.getItem(`${this.savedDealsKey}_${userId}`);
+    if (saved) {
+      try {
+        this.savedDeals = JSON.parse(saved);
+        return;
+      } catch (e) {}
+    }
+    // Only default demo investor starts with saved deals
+    if (userId === "investor-1" || userId === "default") {
+      this.savedDeals = ["startup-1", "startup-3"];
+    } else {
+      this.savedDeals = [];
+    }
+  }
+
+  toggleSaveDeal(startupId) {
 }
 
 window.app = new StartupConnectApp();
