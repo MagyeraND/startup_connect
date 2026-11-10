@@ -818,6 +818,76 @@ class StartupConnectApp {
   }
 
   toggleSaveDeal(startupId) {
+    const userId = this.currentUser ? this.currentUser.id : "default";
+    if (!Array.isArray(this.savedDeals)) this.savedDeals = [];
+    const idx = this.savedDeals.indexOf(startupId);
+    let isSaved = false;
+    if (idx > -1) {
+      this.savedDeals.splice(idx, 1);
+      this.showToast("Removed startup from watchlist", "warning");
+    } else {
+      this.savedDeals.push(startupId);
+      isSaved = true;
+      this.showToast("Startup bookmarked to your watchlist!", "success");
+    }
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(`${this.savedDealsKey}_${userId}`, JSON.stringify(this.savedDeals));
+    }
+    return isSaved;
+  }
+
+  isDealSaved(startupId) {
+    return Array.isArray(this.savedDeals) && this.savedDeals.includes(startupId);
+  }
+
+  // =========================================================================
+  // Live dashboard statistics
+  // =========================================================================
+
+  getLiveStats(user) {
+    if (!user) return null;
+    const conns = this.state.connections || [];
+    const mreqs = this.state.mentorshipRequests || [];
+    const sess = this.state.mentorshipSessions || [];
+    const interests = this.state.investmentInterests || [];
+
+    if (user.role === "founder") {
+      const isDemo = user.id === "founder-1";
+      const userConns = conns.filter(c => (c.senderId === user.id || c.recipientId === user.id) && c.status === "Accepted");
+      const userMreqs = mreqs.filter(r => r.founderId === user.id);
+      const userSess = sess.filter(s => s.founderId === user.id && s.status === "Completed");
+      const userInterests = interests.filter(i => i.founderId === user.id);
+
+      return {
+        totalConnections: userConns.length + (isDemo && userConns.length === 0 ? 3 : 0),
+        pendingRequests: conns.filter(c => c.senderId === user.id && c.status === "Pending").length,
+        activeMentorships: userMreqs.filter(r => r.status === "Scheduled" || r.status === "Timeslots Proposed").length,
+        completedSessions: userSess.length,
+        expressedCapital: userInterests.reduce((sum, i) => sum + (Number(i.amount) || 0), 0)
+      };
+    } else if (user.role === "mentor") {
+      const isDemo = user.id === "mentor-1";
+      const userConns = conns.filter(c => (c.senderId === user.id || c.recipientId === user.id) && c.status === "Accepted");
+      const userMreqs = mreqs.filter(r => r.mentorId === user.id && r.status === "Pending");
+      const userSess = sess.filter(s => s.mentorId === user.id && s.status === "Scheduled");
+      const mentorObj = this.getMentorById(user.id);
+
+      return {
+        totalMentees: userConns.length + (isDemo && userConns.length === 0 ? 6 : 0),
+        pendingMentorshipRequests: userMreqs.length + (isDemo && userMreqs.length === 0 ? 2 : 0),
+        scheduledSessions: userSess.length + (isDemo && userSess.length === 0 ? 1 : 0),
+        completedHours: isDemo ? (mentorObj?.hoursMentored || 140) : (mentorObj?.hoursMentored || 0)
+      };
+    } else if (user.role === "investor") {
+      const isDemo = user.id === "investor-1";
+      const userInterests = interests.filter(i => i.investorId === user.id);
+      const savedCount = (this.savedDeals || []).length;
+
+      return {
+        dealsReviewed: isDemo ? 160 : savedCount,
+        activeInterestsCount: userInterests.length,
+        inDueDiligence: userInterests.filter(i => i.status === "In Due Diligence").length + (isDemo ? 4 : 0),
+        capitalCommitted: userInterests.reduce((sum, i) => sum + (Number(i.amount) || 0), 0)
 }
 
 window.app = new StartupConnectApp();
