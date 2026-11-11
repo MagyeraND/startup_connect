@@ -888,6 +888,56 @@ class StartupConnectApp {
         activeInterestsCount: userInterests.length,
         inDueDiligence: userInterests.filter(i => i.status === "In Due Diligence").length + (isDemo ? 4 : 0),
         capitalCommitted: userInterests.reduce((sum, i) => sum + (Number(i.amount) || 0), 0)
+      };
+    }
+  }
+
+  // Lookups
+  getStartupById(id) {
+    return this.state.startups.find(s => s.id === id);
+  }
+
+  getMentorById(id) {
+    return this.state.mentors.find(m => m.id === id);
+  }
+
+  getInvestorById(id) {
+    return this.state.investors.find(i => i.id === id);
+  }
+
+  // Toast System
+  showToast(message, type = "info") {
+    let container = document.getElementById("toast-container");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "toast-container";
+      container.className = "toast-container";
+      document.body.appendChild(container);
+    }
+
+    const toast = document.createElement("div");
+    toast.className = `toast toast-${type}`;
+
+    let icon = "&bull;";
+    if (type === "success") icon = "&bull;";
+    if (type === "warning") icon = "&bull;";
+    if (type === "danger") icon = "&bull;";
+
+    toast.innerHTML = `<span>${icon}</span> <div>${message}</div>`;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateY(10px)";
+      toast.style.transition = "all 0.3s ease";
+      setTimeout(() => toast.remove(), 300);
+    }, 3800);
+  }
+
+  // Modals
+  openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
 }
 
 window.app = new StartupConnectApp();
