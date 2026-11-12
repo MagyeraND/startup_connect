@@ -938,6 +938,56 @@ class StartupConnectApp {
   openModal(modalId) {
     const modal = document.getElementById(modalId);
     if (modal) {
+      modal.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+  }
+
+  closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+      modal.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+  }
+
+  toggleSidebar() {
+    const sidebar = document.querySelector(".app-sidebar");
+    if (sidebar) {
+      sidebar.classList.toggle("open");
+    }
+  }
+
+  // Platform onboarding guide
+  openWelcomeGuide() {
+    let guide = document.getElementById("welcome-guide-modal");
+    if (!guide) {
+      guide = document.createElement("div");
+      guide.id = "welcome-guide-modal";
+      guide.className = "modal-backdrop";
+      guide.innerHTML = `
+        <div class="modal-box" style="max-width: 720px; padding: 0; border-radius: var(--radius-xl); overflow: hidden;">
+          <div class="modal-header" style="padding: 1.75rem 2.25rem 1.25rem; border-bottom: 1px solid var(--slate-100);">
+            <div>
+              <span class="badge badge-primary mb-2">Platform Overview</span>
+              <h3 class="text-xl font-extrabold text-slate-900">Welcome to Startup Connect Rwanda</h3>
+            </div>
+            <button class="btn btn-icon btn-light" onclick="window.app.closeModal('welcome-guide-modal')">&times;</button>
+          </div>
+          <div class="modal-body" style="padding: 2rem 2.25rem;">
+            <p class="text-sm text-slate-600 mb-6 leading-relaxed" style="font-size: 0.9375rem; line-height: 1.65;">
+              Startup Connect is Rwanda's dedicated digital platform bridging early-stage startups, industry mentors, and investors across Kigali and all 4 provinces (Northern, Southern, Western, and Eastern).
+            </p>
+            
+            <div class="grid grid-cols-3 gap-5 mb-6">
+              <div class="p-4 flex flex-col justify-between" style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-lg); min-height: 170px;">
+                <div>
+                  <div class="font-bold text-sm text-primary mb-2">For Founders</div>
+                  <div class="text-xs text-slate-600 leading-relaxed" style="line-height: 1.6;">
+                    Publish your startup pitch, submit structured mentorship goals, schedule review sessions, and track incoming investor expressions.
+                  </div>
+                </div>
+              </div>
 }
 
 window.app = new StartupConnectApp();
