@@ -1648,3 +1648,59 @@ textarea.form-control {
   color: var(--white);
   box-shadow: 0 4px 10px rgba(10, 104, 71, 0.25);
 }
+
+/* Region Badge */
+.badge-region {
+  background-color: transparent !important;
+  background: transparent !important;
+  color: #166534;
+  border: none !important;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0 !important;
+  border-radius: 0;
+}
+
+/* Direct chat box */
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 280px;
+  overflow-y: auto;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--slate-50);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--slate-200);
+}
+
+.chat-bubble {
+  max-width: 80%;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.chat-bubble.sent {
+  align-self: flex-end;
+  background: var(--primary);
+  color: var(--white);
+  border-bottom-right-radius: 2px;
+}
+
+.chat-bubble.received {
+  align-self: flex-start;
+  background: var(--white);
+  color: var(--slate-800);
+  border: 1px solid var(--slate-200);
+  border-bottom-left-radius: 2px;
+}
+
+.chat-bubble .meta {
+  font-size: 0.65rem;
+  opacity: 0.8;
+  margin-top: 2px;
+  text-align: right;
+}
+
