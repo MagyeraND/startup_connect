@@ -988,6 +988,46 @@ class StartupConnectApp {
                   </div>
                 </div>
               </div>
+
+              <div class="p-4 flex flex-col justify-between" style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-lg); min-height: 170px;">
+                <div>
+                  <div class="font-bold text-sm text-secondary mb-2">For Mentors</div>
+                  <div class="text-xs text-slate-600 leading-relaxed" style="line-height: 1.6;">
+                    Review founder applications, propose available meeting time slots, conduct sprints, and build a verified advisory track record.
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-4 flex flex-col justify-between" style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-lg); min-height: 170px;">
+                <div>
+                  <div class="font-bold text-sm text-slate-900 mb-2">For Investors</div>
+                  <div class="text-xs text-slate-600 leading-relaxed" style="line-height: 1.6;">
+                    Filter vetted ventures by East African sector &amp; Rwandan region, review data room metrics, express check interest, and syndicate deals.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 text-xs text-slate-700" style="background: #f8fafc; border: 1px solid var(--slate-200); border-left: 4px solid var(--primary); border-radius: var(--radius-md); line-height: 1.65;">
+              <strong class="text-slate-900 font-bold">Pro Tip:</strong> Use the directory search to discover verified mentors and investors across Rwanda, filter by sector and province, and manage all your partnership requests in the Connections Hub.
+            </div>
+          </div>
+          <div class="modal-footer" style="padding: 1.25rem 2.25rem; border-top: 1px solid var(--slate-100); background: var(--slate-50);">
+            <button class="btn btn-primary btn-block" style="padding: 0.75rem 1.5rem;" onclick="window.app.closeModal('welcome-guide-modal')">Got it! Explore Platform</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(guide);
+      guide.addEventListener("click", (e) => {
+        if (e.target === guide) window.app.closeModal("welcome-guide-modal");
+      });
+    }
+    this.openModal("welcome-guide-modal");
+  }
+}
+
+// Global App Instance
+window.app = new StartupConnectApp();
 }
 
 window.app = new StartupConnectApp();
