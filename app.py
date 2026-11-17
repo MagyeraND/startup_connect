@@ -295,6 +295,138 @@ def api_health():
         "timestamp": datetime.utcnow().isoformat()
     })
 
+# User and profile routes
+
+@app.route("/api/auth/register", methods=["POST"])
+def api_register():
+    data = request.get_json() or request.form
+    if not db:
+        return jsonify({"success": True, "message": "Registered in client session"})
+
+    email = data.get("email")
+    if User.query.filter_by(email=email).first():
+        return jsonify({"success": False, "error": "Email already registered"}), 400
+
+    user = User(
+        name=data.get("name", "User"),
+        email=email,
+        role=data.get("role", "founder"),
+        region=data.get("region", "Kigali"),
+        phone=data.get("phone"),
+        bio=data.get("bio", "")
+    )
+    user.set_password(data.get("password", "password123"))
+    db.session.add(user)
+    db.session.commit()
+    return jsonify({"success": True, "user": user.to_dict()})
+
+@app.route("/api/auth/login", methods=["POST"])
+def api_login():
+    data = request.get_json() or request.form
+    if not db:
+        return jsonify({"success": True, "message": "Demo login session active"})
+
+    email = data.get("email")
+    password = data.get("password")
+    user = User.query.filter_by(email=email).first()
+
+    if user and user.check_password(password):
+        session["user_id"] = user.id
+        session["user_role"] = user.role
+        session["user_name"] = user.name
+        return jsonify({"success": True, "user": user.to_dict()})
+    return jsonify({"success": False, "error": "Invalid email or password"}), 401
+
+@app.route("/api/user/profile", methods=["GET", "PUT"])
+def api_user_profile():
+    if not db:
+        return jsonify({"success": True, "message": "Profile synced with client storage"})
+
+    user_id = session.get("user_id") or request.args.get("user_id")
+    if not user_id:
+        return jsonify({"success": False, "error": "User not authenticated"}), 401
+
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({"success": False, "error": "User not found"}), 404
+
+    if request.method == "PUT":
+        data = request.get_json() or request.form
+        if "name" in data: user.name = data["name"]
+        if "region" in data: user.region = data["region"]
+        if "bio" in data: user.bio = data["bio"]
+        if "phone" in data: user.phone = data["phone"]
+        if data.get("password"):
+            user.set_password(data["password"])
+        db.session.commit()
+        return jsonify({"success": True, "user": user.to_dict()})
+
+    return jsonify({"success": True, "user": user.to_dict()})
+
+# Discovery routes
+
+@app.route("/api/discovery", methods=["GET"])
+def api_discovery():
+    """Filter startups by industry or name"""
+    role = request.args.get("role", "All")
+    sector = request.args.get("sector", "All")
+    region = request.args.get("region", "All")
+    q = request.args.get("q", "").lower().strip()
+
+    if not db:
+        return jsonify({
+            "message": "Use client state in static mode",
+            "filters": {"role": role, "sector": sector, "region": region, "query": q}
+        })
+
+    query = Startup.query
+    if sector != "All":
+        query = query.filter(Startup.sector.ilike(f"%{sector}%"))
+    if region != "All":
+        query = query.filter(Startup.region.ilike(f"%{region}%"))
+    if q:
+        query = query.filter((Startup.name.ilike(f"%{q}%")) | (Startup.pitch_summary.ilike(f"%{q}%")))
+
+    startups = [s.to_dict() for s in query.all()]
+    return jsonify({"count": len(startups), "startups": startups})
+
+# Connection routes
+
+@app.route("/api/connections", methods=["GET", "POST", "PUT"])
+def api_connections():
+    if not db:
+        return jsonify({"success": True, "message": "Connections managed in client state"})
+
+    if request.method == "POST":
+        data = request.get_json() or request.form
+        conn = ConnectionRequest(
+            sender_id=data.get("sender_id", 1),
+            recipient_id=data.get("recipient_id", 2),
+            request_type=data.get("type", "Networking"),
+            pitch_summary=data.get("pitch_summary", ""),
+            status="Pending"
+        )
+        db.session.add(conn)
+        db.session.commit()
+        return jsonify({"success": True, "connection": conn.to_dict()})
+
+    elif request.method == "PUT":
+        data = request.get_json() or request.form
+        conn_id = data.get("id")
+        status = data.get("status", "Accepted")
+        conn = ConnectionRequest.query.get(conn_id)
+        if conn:
+            conn.status = status
+            db.session.commit()
+            return jsonify({"success": True, "connection": conn.to_dict()})
+        return jsonify({"success": False, "error": "Request not found"}), 404
+
+    user_id = session.get("user_id") or request.args.get("user_id", 1)
+    conns = ConnectionRequest.query.filter(
+        (ConnectionRequest.sender_id == user_id) | (ConnectionRequest.recipient_id == user_id)
+    ).all()
+    return jsonify({"count": len(conns), "connections": [c.to_dict() for c in conns]})
+
 
 if __name__ == '__main__':
     app.run(port=5000, debug=True)
