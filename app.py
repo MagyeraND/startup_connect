@@ -427,6 +427,113 @@ def api_connections():
     ).all()
     return jsonify({"count": len(conns), "connections": [c.to_dict() for c in conns]})
 
+# Mentorship routes
+
+@app.route("/api/mentorship/request", methods=["POST"])
+def api_mentorship_request():
+    """Founder submits mentorship request"""
+    data = request.get_json() or request.form
+    if not db:
+        return jsonify({"success": True, "status": "Pending"})
+
+    req = MentorshipRequest(
+        founder_id=data.get("founder_id", 1),
+        mentor_id=data.get("mentor_id", 2),
+        goals=data.get("goals", "Strategic mentorship request"),
+        status="Pending"
+    )
+    db.session.add(req)
+    db.session.commit()
+    return jsonify({"success": True, "request": req.to_dict()})
+
+@app.route("/api/mentorship/propose-slots", methods=["POST"])
+def api_mentorship_propose_slots():
+    """Mentor proposes available timeslots"""
+    data = request.get_json() or request.form
+    if not db:
+        return jsonify({"success": True, "status": "Timeslots Proposed"})
+
+    req = MentorshipRequest.query.get(data.get("request_id"))
+    if req:
+        req.status = "Timeslots Proposed"
+        req.proposed_slots_json = json.dumps(data.get("slots", []))
+        db.session.commit()
+        return jsonify({"success": True, "request": req.to_dict()})
+    return jsonify({"success": False, "error": "Request not found"}), 404
+
+@app.route("/api/mentorship/decline", methods=["POST"])
+def api_mentorship_decline():
+    """Mentor declines request with feedback"""
+    data = request.get_json() or request.form
+    if not db:
+        return jsonify({"success": True, "status": "Declined"})
+
+    req = MentorshipRequest.query.get(data.get("request_id"))
+    if req:
+        req.status = "Declined"
+        req.decline_reason = data.get("reason", "Capacity reached for this sprint cycle.")
+        db.session.commit()
+        return jsonify({"success": True, "request": req.to_dict()})
+    return jsonify({"success": False, "error": "Request not found"}), 404
+
+@app.route("/api/mentorship/revise", methods=["POST"])
+def api_mentorship_revise():
+    """Founder revises mentorship request"""
+    data = request.get_json() or request.form
+    if not db:
+        return jsonify({"success": True, "status": "Pending"})
+
+    req = MentorshipRequest.query.get(data.get("request_id"))
+    if req:
+        if data.get("mentor_id"): req.mentor_id = int(data["mentor_id"])
+        req.goals = data.get("goals", req.goals)
+        req.status = "Pending"
+        req.decline_reason = None
+        req.proposed_slots_json = None
+        db.session.commit()
+        return jsonify({"success": True, "request": req.to_dict()})
+    return jsonify({"success": False, "error": "Request not found"}), 404
+
+@app.route("/api/mentorship/confirm-slot", methods=["POST"])
+def api_mentorship_confirm_slot():
+    """Founder confirms timeslot"""
+    data = request.get_json() or request.form
+    if not db:
+        return jsonify({"success": True, "status": "Scheduled"})
+
+    req = MentorshipRequest.query.get(data.get("request_id"))
+    if req:
+        req.status = "Scheduled"
+        session_obj = MentorshipSession(
+            request_id=req.id,
+            founder_id=req.founder_id,
+            mentor_id=req.mentor_id,
+            scheduled_at=data.get("selected_slot", "Friday, Dec 5 at 3:00 PM CAT"),
+            status="Scheduled",
+            outcome="Pending session completion"
+        )
+        db.session.add(session_obj)
+        db.session.commit()
+        return jsonify({"success": True, "session": session_obj.to_dict()})
+    return jsonify({"success": False, "error": "Request not found"}), 404
+
+@app.route("/api/mentorship/session/review", methods=["POST"])
+def api_session_review():
+    """Founder submits session review and rating"""
+    data = request.get_json() or request.form
+    if not db:
+        return jsonify({"success": True, "status": "Completed"})
+
+    sess = MentorshipSession.query.get(data.get("session_id"))
+    if sess:
+        sess.status = "Completed"
+        sess.outcome = data.get("outcome", "Completed successfully")
+        sess.rating = int(data.get("rating", 5))
+        sess.review = data.get("review", "Great advisory session.")
+        db.session.commit()
+        return jsonify({"success": True, "session": sess.to_dict()})
+    return jsonify({"success": False, "error": "Session not found"}), 404
+
 
 if __name__ == '__main__':
     app.run(port=5000, debug=True)
