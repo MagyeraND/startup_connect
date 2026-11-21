@@ -1028,6 +1028,30 @@ class StartupConnectApp {
 
 // Global App Instance
 window.app = new StartupConnectApp();
+
+function formatRwf(amount) {
+  return "$" + Number(amount).toLocaleString();
 }
 
-window.app = new StartupConnectApp();
+document.addEventListener("DOMContentLoaded", () => {
+  // Sync sidebar info for current user
+  if (window.app) {
+    window.app.updateSidebarUserInfo();
+  }
+
+  // Mobile drawer
+  const mobileToggle = document.getElementById("mobile-menu-toggle");
+  if (mobileToggle) {
+    mobileToggle.addEventListener("click", () => window.app.toggleSidebar());
+  }
+
+  // Close modals on backdrop click
+  document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) {
+        backdrop.classList.remove("active");
+        document.body.style.overflow = "";
+      }
+    });
+  });
+});
